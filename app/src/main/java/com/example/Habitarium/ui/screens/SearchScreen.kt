@@ -12,15 +12,18 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.Habitarium.R
 import com.example.Habitarium.ui.components.CategoryChip
 import com.example.Habitarium.ui.components.SearchResultRow
 
 @Composable
 fun SearchScreen(navController: NavController, state: CatalogState) {
     var query by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf("Todos") }
+    var category by rememberSaveable { mutableStateOf(ALL_CATEGORIES) }
     var ascending by rememberSaveable { mutableStateOf(true) }
     val results = searchProducts(query, category, ascending, state.products)
 
@@ -28,7 +31,7 @@ fun SearchScreen(navController: NavController, state: CatalogState) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Buscar materiais, marcas ou empresas") },
+            placeholder = { Text(stringResource(R.string.search_hint)) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             singleLine = true,
             shape = RoundedCornerShape(24.dp),
@@ -43,7 +46,7 @@ fun SearchScreen(navController: NavController, state: CatalogState) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(load.message, Modifier.weight(1f))
-                TextButton(onClick = { state.loadCatalog() }) { Text("Tentar") }
+                TextButton(onClick = { state.loadCatalog() }) { Text(stringResource(R.string.retry_short)) }
             }
             else -> {}
         }
@@ -60,23 +63,23 @@ fun SearchScreen(navController: NavController, state: CatalogState) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("${results.size} resultados", style = MaterialTheme.typography.labelLarge)
+            Text(pluralStringResource(R.plurals.search_results, results.size, results.size), style = MaterialTheme.typography.labelLarge)
             TextButton(onClick = { ascending = !ascending }) {
-                Text(if (ascending) "Menor preço" else "Maior preço")
+                Text(stringResource(if (ascending) R.string.search_lowest_price else R.string.search_highest_price))
             }
         }
         FilledTonalButton(
             onClick = { navController.navigateToTab(Screen.Compare.route) },
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
-            Text("Comparar (${state.comparedProducts.size}/3)")
+            Text(stringResource(R.string.search_compare_button, state.comparedProducts.size))
         }
         Spacer(Modifier.height(4.dp))
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
             if (results.isEmpty()) {
                 item {
                     Text(
-                        "Nenhum produto encontrado. Tente outra busca ou categoria.",
+                        stringResource(R.string.search_no_results),
                         Modifier.padding(16.dp)
                     )
                 }

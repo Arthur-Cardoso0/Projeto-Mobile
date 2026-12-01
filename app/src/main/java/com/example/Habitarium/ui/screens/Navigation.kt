@@ -1,25 +1,26 @@
 package com.example.Habitarium.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.*
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.navigation.NavController
+import com.example.Habitarium.R
 
-sealed class Screen(val route: String, val label: String, val icon: ImageVector) {
-    object Home     : Screen("home",     "Início",    Icons.Outlined.Home)
-    object Search   : Screen("search",   "Busca",     Icons.Outlined.Search)
-    object Compare  : Screen("compare",  "Comparar",  Icons.AutoMirrored.Outlined.CompareArrows)
-    object Budget   : Screen("budget",   "Orçamento", Icons.Outlined.Description)
-    object Account  : Screen("account",  "Conta",     Icons.Outlined.Person)
+sealed class Screen(val route: String, @StringRes val labelRes: Int, val icon: ImageVector) {
+    object Home     : Screen("home",     R.string.nav_home,    Icons.Outlined.Home)
+    object Search   : Screen("search",   R.string.nav_search,  Icons.Outlined.Search)
+    object Compare  : Screen("compare",  R.string.nav_compare, Icons.AutoMirrored.Outlined.CompareArrows)
+    object Budget   : Screen("budget",   R.string.nav_budget,  Icons.Outlined.Description)
+    object Account  : Screen("account",  R.string.nav_account, Icons.Outlined.Person)
 }
 
 val bottomNavItems = listOf(
@@ -56,11 +57,12 @@ fun HabitariumBottomBar(navController: NavHostController) {
 
     NavigationBar {
         bottomNavItems.forEach { screen ->
+            val label = stringResource(screen.labelRes)
             NavigationBarItem(
                 selected = currentRoute == screen.route,
                 onClick  = { navController.navigateToTab(screen.route) },
-                icon  = { Icon(screen.icon, contentDescription = screen.label) },
-                label = { Text(screen.label) }
+                icon  = { Icon(screen.icon, contentDescription = label) },
+                label = { Text(label) }
             )
         }
     }

@@ -5,6 +5,8 @@ import java.text.Normalizer
 import java.text.NumberFormat
 import java.util.Locale
 
+const val ALL_CATEGORIES = "Todos"
+
 val catalog = listOf(
     Product("placa-10", "Placa Cimentícia 10mm 1200×2400", 89.90, "Espaço Smart", "Steel Frame", "Smart", specs = mapOf("Espessura" to "10 mm", "Área" to "2,88 m²", "Estoque" to "Disponível"), stock = 20, rating = 4.2f, isSponsored = true),
     Product("eternit-10", "Placa Cimentícia Eternit 10mm", 94.50, "Espaço Smart", "Steel Frame", "Eternit", specs = mapOf("Espessura" to "10 mm", "Área" to "2,88 m²", "Estoque" to "Disponível"), stock = 15, rating = 4.8f),
@@ -23,7 +25,7 @@ fun searchProducts(query: String, category: String, ascending: Boolean, products
     val terms = query.searchKey().split("\\s+".toRegex()).filter { it.isNotEmpty() }
     val matches = products.filter { product ->
         val text = "${product.name} ${product.company} ${product.brand}".searchKey()
-        (category == "Todos" || categoryGroupOf(product.category) == category) && terms.all { it in text }
+        (category == ALL_CATEGORIES || categoryGroupOf(product.category) == category) && terms.all { it in text }
     }
     return if (ascending) matches.sortedBy { it.price } else matches.sortedByDescending { it.price }
 }

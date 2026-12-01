@@ -24,6 +24,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
+import com.example.Habitarium.R
+import com.example.Habitarium.ui.screens.ALL_CATEGORIES
 import com.example.Habitarium.ui.screens.currency
 import com.example.Habitarium.ui.theme.BrandGreen
 import com.example.Habitarium.ui.theme.NeutralMuted
@@ -51,7 +54,7 @@ fun CategoryChip(
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
+        label = { Text(if (label == ALL_CATEGORIES) stringResource(R.string.category_all) else label) },
         modifier = modifier
     )
 }
@@ -63,7 +66,7 @@ private fun SponsoredBadge() {
         color = SponsoredAmber
     ) {
         Text(
-            text = "Patrocinado",
+            text = stringResource(R.string.sponsored),
             style = MaterialTheme.typography.labelSmall,
             color = SponsoredAmberDark,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -125,7 +128,7 @@ fun ProductCard(
             )
             if (rating > 0f) {
                 Text(
-                    text = "★ ${"%.1f".format(rating)}",
+                    text = stringResource(R.string.rating_value, rating),
                     style = MaterialTheme.typography.labelMedium,
                     color = SponsoredAmberDark
                 )
@@ -143,7 +146,7 @@ fun ProductCard(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = BrandGreen)
             ) {
-                Text("+ Orçamento")
+                Text(stringResource(R.string.add_to_budget))
             }
         }
     }
@@ -210,7 +213,7 @@ fun SearchResultRow(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = if (brand.isNotBlank()) "$brand · $company" else company,
+                        text = if (brand.isNotBlank()) stringResource(R.string.brand_and_company, brand, company) else company,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -218,7 +221,7 @@ fun SearchResultRow(
                     )
                     if (rating > 0f) {
                         Text(
-                            text = "★ ${"%.1f".format(rating)} ($reviewCount)",
+                            text = stringResource(R.string.rating_with_count, rating, reviewCount),
                             style = MaterialTheme.typography.labelMedium,
                             color = SponsoredAmberDark
                         )
@@ -241,14 +244,14 @@ fun SearchResultRow(
                     selected = isCompared,
                     onClick = onToggleCompare,
                     enabled = isCompared || canCompare,
-                    label = { Text(if (isCompared) "Comparando" else "Comparar") }
+                    label = { Text(stringResource(if (isCompared) R.string.search_comparing else R.string.search_compare)) }
                 )
                 Spacer(Modifier.weight(1f))
                 Button(
                     onClick = onAdd,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandGreen)
                 ) {
-                    Text("Adicionar")
+                    Text(stringResource(R.string.search_add))
                 }
             }
         }

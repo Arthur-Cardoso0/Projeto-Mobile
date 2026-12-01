@@ -15,15 +15,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.Habitarium.R
 import com.example.Habitarium.ui.components.CategoryChip
 import com.example.Habitarium.ui.components.ProductCard
 import com.example.Habitarium.ui.theme.Product
 
 @Composable
 fun HomeScreen(navController: NavController, state: CatalogState) {
-    var category by rememberSaveable { mutableStateOf("Todos") }
+    var category by rememberSaveable { mutableStateOf(ALL_CATEGORIES) }
     val filtered = searchProducts("", category, true, state.products)
     val featured = filtered.sortedByDescending { it.isSponsored }.take(10)
     val topRated = filtered.sortedByDescending { it.rating }.take(10)
@@ -42,8 +44,8 @@ fun HomeScreen(navController: NavController, state: CatalogState) {
                 .background(MaterialTheme.colorScheme.primary)
                 .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 20.dp)
         ) {
-            Text("Habitarium", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
-            Text("Materiais para sua obra", color = MaterialTheme.colorScheme.onPrimary)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
+            Text(stringResource(R.string.app_tagline), color = MaterialTheme.colorScheme.onPrimary)
             Spacer(Modifier.height(14.dp))
             Surface(
                 onClick = { navController.navigateToTab(Screen.Search.route) },
@@ -57,7 +59,7 @@ fun HomeScreen(navController: NavController, state: CatalogState) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Buscar materiais, marcas ou empresas", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.search_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -81,16 +83,16 @@ fun HomeScreen(navController: NavController, state: CatalogState) {
             ) {
                 Text(load.message)
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = { state.loadCatalog() }) { Text("Tentar novamente") }
+                Button(onClick = { state.loadCatalog() }) { Text(stringResource(R.string.retry)) }
             }
 
             is CatalogLoadState.Success -> {
                 if (filtered.isEmpty()) {
-                    Text("Nenhum produto nesta categoria.", Modifier.padding(16.dp))
+                    Text(stringResource(R.string.home_empty_category), Modifier.padding(16.dp))
                 } else {
-                    ProductSection("Destaques", featured, state, navController)
+                    ProductSection(stringResource(R.string.home_featured), featured, state, navController)
                     if (filtered.size > 3) {
-                        ProductSection("Mais bem avaliados", topRated, state, navController)
+                        ProductSection(stringResource(R.string.home_top_rated), topRated, state, navController)
                     }
                 }
             }

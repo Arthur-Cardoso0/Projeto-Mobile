@@ -11,8 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.Habitarium.R
 import com.example.Habitarium.ui.theme.BrandGreenDark
 import com.example.Habitarium.ui.theme.BrandGreenLight
 
@@ -42,7 +44,7 @@ fun AccountScreen(auth: AuthState) {
         )
         Spacer(Modifier.height(24.dp))
         Text(
-            "Seu orçamento é salvo neste aparelho.",
+            stringResource(R.string.account_budget_saved),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -55,7 +57,7 @@ fun AccountScreen(auth: AuthState) {
         ) {
             Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Sair", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.account_logout),style = MaterialTheme.typography.titleMedium)
         }
     }
 }

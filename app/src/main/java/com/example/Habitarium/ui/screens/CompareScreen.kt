@@ -11,6 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.example.Habitarium.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -30,11 +33,11 @@ fun CompareScreen(navController: NavController, state: CatalogState) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Comparação") },
+                title = { Text(stringResource(R.string.compare_title)) },
                 actions = {
                     AssistChip(
-                        onClick = { navController.navigateToTab("search") },
-                        label   = { Text("${products.size} produtos") },
+                        onClick = { navController.navigateToTab(Screen.Search.route) },
+                        label   = { Text(pluralStringResource(R.plurals.compare_product_count, products.size, products.size)) },
                         colors  = AssistChipDefaults.assistChipColors(
                             containerColor = BrandGreenLight,
                             labelColor     = BrandGreenDark
@@ -55,17 +58,17 @@ fun CompareScreen(navController: NavController, state: CatalogState) {
                     Text("⚖️", style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text      = "Nenhum produto selecionado para comparar",
+                        text      = stringResource(R.string.compare_empty),
                         style     = MaterialTheme.typography.bodyMedium,
                         color     = NeutralMuted,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(16.dp))
                     Button(
-                        onClick = { navController.navigateToTab("search") },
+                        onClick = { navController.navigateToTab(Screen.Search.route) },
                         colors  = ButtonDefaults.buttonColors(containerColor = BrandGreen)
                     ) {
-                        Text("Ir para busca")
+                        Text(stringResource(R.string.compare_go_to_search))
                     }
                 }
             }
@@ -90,7 +93,7 @@ fun CompareScreen(navController: NavController, state: CatalogState) {
 
             item {
                 val minPrice = products.minOf { it.price }
-                CompareAttributeRow(label = "Preço") {
+                CompareAttributeRow(label = stringResource(R.string.compare_price)) {
                     products.forEach { p ->
                         CompareCell(
                             value     = currency(p.price),
@@ -102,10 +105,10 @@ fun CompareScreen(navController: NavController, state: CatalogState) {
 
             item {
                 val maxRating = products.maxOf { it.rating }
-                CompareAttributeRow(label = "Avaliação") {
+                CompareAttributeRow(label = stringResource(R.string.compare_rating)) {
                     products.forEach { p ->
                         CompareCell(
-                            value     = "★ ${"%.1f".format(p.rating)}",
+                            value     = stringResource(R.string.rating_value, p.rating),
                             highlight = p.rating == maxRating
                         )
                     }
@@ -113,27 +116,27 @@ fun CompareScreen(navController: NavController, state: CatalogState) {
             }
 
             item {
-                CompareAttributeRow(label = "Marca") {
-                    products.forEach { p -> CompareCell(value = p.brand.ifBlank { "—" }) }
+                CompareAttributeRow(label = stringResource(R.string.compare_brand)) {
+                    products.forEach { p -> CompareCell(value = p.brand.ifBlank { stringResource(R.string.empty_value) }) }
                 }
             }
             item {
-                CompareAttributeRow(label = "Instalação") {
+                CompareAttributeRow(label = stringResource(R.string.compare_installation)) {
                     products.forEach { p ->
-                        CompareCell(value = if (p.hasOwnInstallation) "Disponível" else "Não")
+                        CompareCell(value = stringResource(if (p.hasOwnInstallation) R.string.compare_installation_available else R.string.compare_installation_unavailable))
                     }
                 }
             }
             item {
-                CompareAttributeRow(label = "Estoque") {
+                CompareAttributeRow(label = stringResource(R.string.compare_stock)) {
                     products.forEach { p ->
-                        CompareCell(value = if (p.stock > 0) "${p.stock} un." else "—")
+                        CompareCell(value = if (p.stock > 0) stringResource(R.string.compare_stock_units, p.stock) else stringResource(R.string.empty_value))
                     }
                 }
             }
             items(products.flatMap { it.specs.keys }.distinct()) { attr ->
                 CompareAttributeRow(label = specLabel(attr)) {
-                    products.forEach { p -> CompareCell(value = p.specs[attr] ?: "—") }
+                    products.forEach { p -> CompareCell(value = p.specs[attr] ?: stringResource(R.string.empty_value)) }
                 }
             }
 
@@ -147,15 +150,15 @@ fun CompareScreen(navController: NavController, state: CatalogState) {
                         val isPrimary = index == products.indices.last
                         if (isPrimary) {
                             Button(
-                                onClick  = { state.add(product); navController.navigateToTab("budget") },
+                                onClick  = { state.add(product); navController.navigateToTab(Screen.Budget.route) },
                                 modifier = Modifier.weight(1f),
                                 colors   = ButtonDefaults.buttonColors(containerColor = BrandGreen)
-                            ) { Text("+ Orçamento", style = MaterialTheme.typography.labelSmall) }
+                            ) { Text(stringResource(R.string.add_to_budget), style = MaterialTheme.typography.labelSmall) }
                         } else {
                             OutlinedButton(
-                                onClick  = { state.add(product); navController.navigateToTab("budget") },
+                                onClick  = { state.add(product); navController.navigateToTab(Screen.Budget.route) },
                                 modifier = Modifier.weight(1f)
-                            ) { Text("+ Orçamento", style = MaterialTheme.typography.labelSmall, color = BrandGreen) }
+                            ) { Text(stringResource(R.string.add_to_budget), style = MaterialTheme.typography.labelSmall, color = BrandGreen) }
                         }
                     }
                 }
@@ -242,9 +245,10 @@ private fun RowScope.CompareCell(value: String, highlight: Boolean = false) {
     }
 }
 
+@Composable
 private fun specLabel(key: String) = when (key) {
-    "unidadeMedida" -> "Unidade"
-    "codigoProduto" -> "Código"
-    "sistema" -> "Sistema"
+    "unidadeMedida" -> stringResource(R.string.spec_unit)
+    "codigoProduto" -> stringResource(R.string.spec_code)
+    "sistema" -> stringResource(R.string.spec_system)
     else -> key.replaceFirstChar { it.uppercase() }
 }

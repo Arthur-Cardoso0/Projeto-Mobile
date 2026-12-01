@@ -1,5 +1,6 @@
 package com.example.Habitarium.data.network
 
+import com.example.Habitarium.BuildConfig
 import com.example.Habitarium.data.auth.SessionManager
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -26,9 +27,10 @@ object RetrofitInstance {
         chain.proceed(request)
     }
 
-    // Registra apenas método, URL e status HTTP no Logcat, ocultando o cabeçalho Authorization
+    // No build debug, registra apenas método, URL e status HTTP no Logcat (sem o cabeçalho Authorization).
+    // No build release, nada é registrado.
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BASIC
+        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
         redactHeader("Authorization")
     }
 

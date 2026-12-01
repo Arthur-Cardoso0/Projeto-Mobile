@@ -19,6 +19,9 @@ import android.content.Intent
 import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.example.Habitarium.R
 import com.example.Habitarium.ui.theme.*
 import android.os.Build
 import com.example.Habitarium.data.pdf.BudgetPdf
@@ -44,22 +47,22 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
     val shareBudget: () -> Unit = {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Solicitação de orçamento")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.budget_share_subject))
             putExtra(Intent.EXTRA_TEXT, state.budgetText())
         }
         try {
-            context.startActivity(Intent.createChooser(intent, "Enviar orçamento"))
+            context.startActivity(Intent.createChooser(intent, context.getString(R.string.budget_share_chooser)))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Nenhum aplicativo disponível para compartilhar.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.budget_share_no_app, Toast.LENGTH_LONG).show()
         }
     }
     val savePdf: () -> Unit = {
         val lines = items.map { PdfLine(it.name, it.company, it.quantity, it.unitPrice) }
         val uri = BudgetPdf.saveToDownloads(context, lines)
         if (uri == null) {
-            Toast.makeText(context, "Não foi possível salvar o PDF.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.budget_pdf_error, Toast.LENGTH_LONG).show()
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            Toast.makeText(context, "PDF salvo na pasta Downloads.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.budget_pdf_saved_downloads, Toast.LENGTH_LONG).show()
             val view = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/pdf")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -70,7 +73,7 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
                 // Sem aplicativo leitor de PDF: o arquivo continua salvo em Downloads.
             }
         } else {
-            Toast.makeText(context, "PDF salvo na pasta Documentos do aplicativo.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.budget_pdf_saved_documents, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -79,7 +82,7 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
     val grandTotal     = materialsTotal + servicesTotal
 
     if (items.isEmpty()) {
-        BudgetEmptyState(onSearchClick = { navController.navigateToTab("search") })
+        BudgetEmptyState(onSearchClick = { navController.navigateToTab(Screen.Search.route) })
         return
     }
 
@@ -95,7 +98,7 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
 
             val materials = items.filter { !it.isService }
             if (materials.isNotEmpty()) {
-                item { SectionLabel("Materiais") }
+                item { SectionLabel(stringResource(R.string.budget_materials)) }
                 items(materials) { item ->
                     BudgetRow(
                         item     = item,
@@ -107,7 +110,7 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
 
             val services = items.filter { it.isService }
             if (services.isNotEmpty()) {
-                item { SectionLabel("Serviços") }
+                item { SectionLabel(stringResource(R.string.budget_services)) }
                 items(services) { item ->
                     ServiceRow(
                         item     = item,
@@ -127,7 +130,7 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
 
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "Valores de demonstração. Escolha um aplicativo e destinatário para enviar a solicitação.",
+                stringResource(R.string.budget_demo_notice),
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(8.dp))
@@ -139,7 +142,7 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
             ) {
                 Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Salvar em PDF", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.budget_save_pdf), style = MaterialTheme.typography.titleMedium)
             }
 
             Spacer(Modifier.height(8.dp))
@@ -152,7 +155,7 @@ fun BudgetScreen(navController: NavController, state: CatalogState) {
             ) {
                 Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Enviar solicitação", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.budget_send), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -179,7 +182,7 @@ private fun BudgetHeader(
         ) {
             Column {
                 Text(
-                    text  = "Meu orçamento",
+                    text  = stringResource(R.string.budget_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White
                 )
@@ -189,14 +192,17 @@ private fun BudgetHeader(
                     color = Color.White
                 )
                 Text(
-                    text  = "$itemCount ${ if (itemCount == 1) "material" else "materiais" } · " +
-                            "$serviceCount ${ if (serviceCount == 1) "serviço" else "serviços" }",
+                    text  = stringResource(
+                        R.string.budget_counts,
+                        pluralStringResource(R.plurals.budget_material_count, itemCount, itemCount),
+                        pluralStringResource(R.plurals.budget_service_count, serviceCount, serviceCount)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.75f)
                 )
             }
             IconButton(onClick = onShareClick) {
-                Icon(Icons.Outlined.Share, contentDescription = "Compartilhar", tint = Color.White)
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.budget_share), tint = Color.White)
             }
         }
     }
@@ -226,7 +232,7 @@ private fun BudgetRow(item: BudgetRowData, onRemove: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(item.name, style = MaterialTheme.typography.bodyMedium)
             Text(
-                text  = "${item.company} · ${item.quantity} un",
+                text  = stringResource(R.string.budget_item_quantity, item.company, item.quantity),
                 style = MaterialTheme.typography.bodySmall,
                 color = NeutralMuted
             )
@@ -239,7 +245,7 @@ private fun BudgetRow(item: BudgetRowData, onRemove: () -> Unit) {
             IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
                 Icon(
                     Icons.Outlined.Delete,
-                    contentDescription = "Remover",
+                    contentDescription = stringResource(R.string.remove),
                     tint     = NeutralMuted,
                     modifier = Modifier.size(16.dp)
                 )
@@ -266,13 +272,13 @@ private fun ServiceRow(item: BudgetRowData, onRemove: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(item.name, style = MaterialTheme.typography.bodyMedium, color = BrandGreenDark)
                 Text(
-                    text  = "${item.company} · R$ ${"%.2f".format(item.unitPrice)}",
+                    text  = stringResource(R.string.brand_and_company, item.company, currency(item.unitPrice)),
                     style = MaterialTheme.typography.bodySmall,
                     color = BrandGreen
                 )
             }
             IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
-                Icon(Icons.Outlined.Delete, contentDescription = "Remover", tint = BrandGreenMid, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.remove), tint = BrandGreenMid, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -287,10 +293,10 @@ private fun TotalsSummary(materialsTotal: Double, servicesTotal: Double, grandTo
     ) {
         HorizontalDivider()
         Spacer(Modifier.height(12.dp))
-        TotalLine("Materiais",  materialsTotal)
-        TotalLine("Serviços",   servicesTotal)
+        TotalLine(stringResource(R.string.budget_materials), materialsTotal)
+        TotalLine(stringResource(R.string.budget_services), servicesTotal)
         Spacer(Modifier.height(4.dp))
-        TotalLine("Total geral", grandTotal, isGrand = true)
+        TotalLine(stringResource(R.string.budget_grand_total), grandTotal, isGrand = true)
     }
 }
 
@@ -320,13 +326,13 @@ private fun BudgetEmptyState(onSearchClick: () -> Unit) {
             Text("🧾", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(12.dp))
             Text(
-                text      = "Seu orçamento está vazio",
+                text      = stringResource(R.string.budget_empty_title),
                 style     = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text      = "Busque materiais e adicione ao orçamento para continuar",
+                text      = stringResource(R.string.budget_empty_message),
                 style     = MaterialTheme.typography.bodySmall,
                 color     = NeutralMuted,
                 textAlign = TextAlign.Center
@@ -336,7 +342,7 @@ private fun BudgetEmptyState(onSearchClick: () -> Unit) {
                 onClick = onSearchClick,
                 colors  = ButtonDefaults.buttonColors(containerColor = BrandGreen)
             ) {
-                Text("Buscar materiais")
+                Text(stringResource(R.string.budget_search_materials))
             }
         }
     }

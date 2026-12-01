@@ -6,17 +6,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.Habitarium.R
 import com.example.Habitarium.data.auth.SessionManager
 import com.example.Habitarium.data.model.AuthResponse
-import com.example.Habitarium.data.model.LoginRequest
-import com.example.Habitarium.data.model.RegisterRequest
-import com.example.Habitarium.data.network.RetrofitInstance
+import com.example.Habitarium.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import retrofit2.HttpException
 import java.io.IOException
 
-class AuthState(application: Application) : AndroidViewModel(application) {
+class AuthState @JvmOverloads constructor(
+    application: Application,
+    private val repository: AuthRepository = AuthRepository()
+) : AndroidViewModel(application) {
 
     var isLoggedIn by mutableStateOf(SessionManager.isLoggedIn())
         private set
@@ -30,11 +32,11 @@ class AuthState(application: Application) : AndroidViewModel(application) {
         private set
 
     fun login(email: String, password: String) = authenticate {
-        RetrofitInstance.api.login(LoginRequest(email.trim(), password))
+        repository.login(email, password)
     }
 
     fun register(name: String, email: String, password: String) = authenticate {
-        RetrofitInstance.api.register(RegisterRequest(name.trim(), email.trim(), password))
+        repository.register(name, email, password)
     }
 
     fun logout() {
@@ -62,7 +64,7 @@ class AuthState(application: Application) : AndroidViewModel(application) {
             } catch (e: HttpException) {
                 error = messageFor(e)
             } catch (e: IOException) {
-                error = "Não foi possível conectar ao servidor."
+                error = string(R.string.auth_error_connection)
             } finally {
                 loading = false
             }
@@ -77,9 +79,12 @@ class AuthState(application: Application) : AndroidViewModel(application) {
         }
         return when {
             fromServer.isNotBlank() -> fromServer
-            e.code() == 400 -> "Dados inválidos. Confira os campos."
-            e.code() == 401 -> "E-mail ou senha inválidos."
-            else -> "Erro no servidor (${e.code()})."
+            e.code() == 400 -> string(R.string.auth_error_invalid_data)
+            e.code() == 401 -> string(R.string.auth_error_credentials)
+            else -> string(R.string.auth_error_server, e.code())
         }
     }
+
+    private fun string(id: Int, vararg args: Any): String =
+        getApplication<Application>().getString(id, *args)
 }

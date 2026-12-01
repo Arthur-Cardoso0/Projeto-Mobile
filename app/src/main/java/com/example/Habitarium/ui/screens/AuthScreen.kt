@@ -16,10 +16,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.Habitarium.R
 import com.example.Habitarium.ui.theme.BrandGreen
 
 @Composable
@@ -29,20 +31,22 @@ fun AuthScreen(auth: AuthState) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
-    var localError by remember { mutableStateOf<String?>(null) }
+    var localError by remember { mutableStateOf<Int?>(null) } // id de R.string
 
     fun submit() {
         localError = when {
-            registering && name.trim().length < 2 -> "Informe seu nome."
-            !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> "Informe um e-mail válido."
-            password.isEmpty() -> "Informe a senha."
-            registering && password.length < 8 -> "A senha deve ter pelo menos 8 caracteres."
+            registering && name.trim().length < 2 -> R.string.auth_error_name
+            !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> R.string.auth_error_email
+            password.isEmpty() -> R.string.auth_error_password_empty
+            registering && password.length < 8 -> R.string.auth_error_password_short
             else -> null
         }
         if (localError == null) {
             if (registering) auth.register(name, email, password) else auth.login(email, password)
         }
     }
+
+    val title = stringResource(if (registering) R.string.auth_register else R.string.auth_login)
 
     Column(
         Modifier
@@ -59,11 +63,11 @@ fun AuthScreen(auth: AuthState) {
                 .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 28.dp)
         ) {
             Text(
-                "Habitarium",
+                stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onPrimary
             )
-            Text("Materiais para sua obra", color = MaterialTheme.colorScheme.onPrimary)
+            Text(stringResource(R.string.app_tagline), color = MaterialTheme.colorScheme.onPrimary)
         }
 
         Column(
@@ -72,16 +76,13 @@ fun AuthScreen(auth: AuthState) {
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                if (registering) "Criar conta" else "Entrar",
-                style = MaterialTheme.typography.headlineSmall
-            )
+            Text(title, style = MaterialTheme.typography.headlineSmall)
 
             if (registering) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; localError = null; auth.clearError() },
-                    label = { Text("Nome") },
+                    label = { Text(stringResource(R.string.auth_name)) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -91,7 +92,7 @@ fun AuthScreen(auth: AuthState) {
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it; localError = null; auth.clearError() },
-                label = { Text("E-mail") },
+                label = { Text(stringResource(R.string.auth_email)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 shape = RoundedCornerShape(16.dp),
@@ -101,9 +102,9 @@ fun AuthScreen(auth: AuthState) {
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it; localError = null; auth.clearError() },
-                label = { Text("Senha") },
+                label = { Text(stringResource(R.string.auth_password)) },
                 singleLine = true,
-                supportingText = { if (registering) Text("Mínimo de 8 caracteres") },
+                supportingText = { if (registering) Text(stringResource(R.string.auth_password_hint)) },
                 visualTransformation = if (showPassword) VisualTransformation.None
                 else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -111,7 +112,9 @@ fun AuthScreen(auth: AuthState) {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = if (showPassword) "Ocultar senha" else "Mostrar senha"
+                            contentDescription = stringResource(
+                                if (showPassword) R.string.auth_hide_password else R.string.auth_show_password
+                            )
                         )
                     }
                 },
@@ -119,7 +122,7 @@ fun AuthScreen(auth: AuthState) {
                 modifier = Modifier.fillMaxWidth()
             )
 
-            val shownError = localError ?: auth.error
+            val shownError = localError?.let { stringResource(it) } ?: auth.error
             if (shownError != null) {
                 Text(
                     shownError,
@@ -142,10 +145,7 @@ fun AuthScreen(auth: AuthState) {
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text(
-                        if (registering) "Criar conta" else "Entrar",
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Text(title, style = MaterialTheme.typography.titleMedium)
                 }
             }
 
@@ -153,7 +153,11 @@ fun AuthScreen(auth: AuthState) {
                 onClick = { registering = !registering; localError = null; auth.clearError() },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
-                Text(if (registering) "Já tenho conta. Entrar" else "Não tenho conta. Criar agora")
+                Text(
+                    stringResource(
+                        if (registering) R.string.auth_switch_to_login else R.string.auth_switch_to_register
+                    )
+                )
             }
         }
     }

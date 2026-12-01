@@ -1,6 +1,7 @@
 package com.example.Habitarium.ui.screens
 
 import android.app.Application
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -8,14 +9,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.Habitarium.data.model.toProduct
-import com.example.Habitarium.data.network.RetrofitInstance
+import com.example.Habitarium.BuildConfig
+import com.example.Habitarium.R
+import com.example.Habitarium.data.repository.MaterialRepository
 import com.example.Habitarium.ui.theme.Product
-import com.google.gson.JsonParseException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import retrofit2.HttpException
-import java.io.IOException
 
 sealed interface CatalogLoadState {
     data object Loading : CatalogLoadState
@@ -23,7 +23,10 @@ sealed interface CatalogLoadState {
     data class Error(val message: String) : CatalogLoadState
 }
 
-class CatalogState(application: Application) : AndroidViewModel(application) {
+class CatalogState @JvmOverloads constructor(
+    application: Application,
+    private val repository: MaterialRepository = MaterialRepository()
+) : AndroidViewModel(application) {
     private val preferences = application.getSharedPreferences("habitarium_catalog", 0)
     private val quantities = mutableStateMapOf<String, Int>()
     private val selectedIds = mutableStateListOf<String>()
@@ -34,7 +37,7 @@ class CatalogState(application: Application) : AndroidViewModel(application) {
     var loadState by mutableStateOf<CatalogLoadState>(CatalogLoadState.Loading)
         private set
 
-    val categories get() = listOf("Todos") + categoryGroups.filter { group ->
+    val categories get() = listOf(ALL_CATEGORIES) + categoryGroups.filter { group ->
         products.any { categoryGroupOf(it.category) == group }
     }
     val budgetProducts get() = products.filter { (quantities[it.id] ?: 0) > 0 }
@@ -55,15 +58,19 @@ class CatalogState(application: Application) : AndroidViewModel(application) {
         loadState = CatalogLoadState.Loading
         viewModelScope.launch {
             loadState = try {
-                val result = RetrofitInstance.api.getMaterials()
-                android.util.Log.d("Catalog", "API respondeu com ${result.size} itens")
-                products = result.map { it.toProduct() }
+                val result = repository.getProducts()
+                if (BuildConfig.DEBUG) Log.d(TAG, "API respondeu com ${result.size} itens")
+                products = result
                 selectedIds.retainAll(products.map { it.id }.toSet())
                 persist()
                 CatalogLoadState.Success
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                android.util.Log.e("Catalog", "Falha ao carregar: ${e::class.simpleName} - ${e.message}", e)
-                CatalogLoadState.Error("Não foi possível carregar o catálogo.")
+                if (BuildConfig.DEBUG) {
+                    Log.e(TAG, "Falha ao carregar: ${e::class.simpleName} - ${e.message}", e)
+                }
+                CatalogLoadState.Error(string(R.string.catalog_load_error))
             }
         }
     }
@@ -81,15 +88,25 @@ class CatalogState(application: Application) : AndroidViewModel(application) {
         persist()
     }
     fun budgetText(): String = buildString {
-        appendLine("Solicitação de orçamento — Habitarium")
-        budgetProducts.forEach { appendLine("${quantity(it.id)} × ${it.name}: ${currency(it.price * quantity(it.id))}") }
-        appendLine("Total estimado: ${currency(budgetProducts.sumOf { it.price * quantity(it.id) })}")
-        append("Valores de demonstração, sujeitos à confirmação do fornecedor.")
+        appendLine(string(R.string.budget_text_title))
+        budgetProducts.forEach {
+            appendLine(string(R.string.budget_text_line, quantity(it.id), it.name, currency(it.price * quantity(it.id))))
+        }
+        appendLine(string(R.string.budget_text_total, currency(budgetProducts.sumOf { it.price * quantity(it.id) })))
+        append(string(R.string.budget_disclaimer))
     }
+
+    private fun string(id: Int, vararg args: Any): String =
+        getApplication<Application>().getString(id, *args)
+
     private fun persist() {
         val json = JSONObject()
         quantities.forEach { (id, quantity) -> json.put(id, quantity) }
         preferences.edit().putString("quantities", json.toString())
             .putStringSet("comparison", selectedIds.toSet()).apply()
+    }
+
+    private companion object {
+        const val TAG = "Catalog"
     }
 }

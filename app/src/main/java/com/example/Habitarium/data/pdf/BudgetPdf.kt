@@ -14,6 +14,8 @@ import android.provider.MediaStore
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import com.example.Habitarium.BuildConfig
+import com.example.Habitarium.R
 import java.io.File
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -71,39 +73,39 @@ object BudgetPdf {
         drawText(text, right - paint.measureText(text), baseline, paint)
     }
 
-    private fun drawHeader(canvas: Canvas): Float {
+    private fun drawHeader(context: Context, canvas: Canvas): Float {
         val fill = Paint().apply { color = GREEN }
         canvas.drawRect(0f, 0f, PAGE_W.toFloat(), 80f, fill)
-        canvas.drawText("Habitarium", MARGIN, 38f, paint(22f, Color.WHITE, bold = true))
-        canvas.drawText("Solicitação de orçamento", MARGIN, 60f, paint(12f, Color.WHITE))
+        canvas.drawText(context.getString(R.string.app_name), MARGIN, 38f, paint(22f, Color.WHITE, bold = true))
+        canvas.drawText(context.getString(R.string.budget_share_subject), MARGIN, 60f, paint(12f, Color.WHITE))
         val date = SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("pt-BR")).format(Date())
-        canvas.drawRight("Emitido em $date", PAGE_W - MARGIN, 60f, paint(10f, Color.WHITE))
+        canvas.drawRight(context.getString(R.string.pdf_issued_on, date), PAGE_W - MARGIN, 60f, paint(10f, Color.WHITE))
         return 110f
     }
 
-    private fun drawTableHeader(canvas: Canvas, y: Float): Float {
+    private fun drawTableHeader(context: Context, canvas: Canvas, y: Float): Float {
         val label = paint(9f, GRAY, bold = true)
         val base = y + 9f
-        canvas.drawText("ITEM", MARGIN, base, label)
-        canvas.drawText("EMPRESA", COMPANY_X, base, label)
-        canvas.drawRight("QTD", QTY_RIGHT, base, label)
-        canvas.drawRight("UNIT.", UNIT_RIGHT, base, label)
-        canvas.drawRight("SUBTOTAL", TOTAL_RIGHT, base, label)
+        canvas.drawText(context.getString(R.string.pdf_col_item), MARGIN, base, label)
+        canvas.drawText(context.getString(R.string.pdf_col_company), COMPANY_X, base, label)
+        canvas.drawRight(context.getString(R.string.pdf_col_qty), QTY_RIGHT, base, label)
+        canvas.drawRight(context.getString(R.string.pdf_col_unit), UNIT_RIGHT, base, label)
+        canvas.drawRight(context.getString(R.string.pdf_col_subtotal), TOTAL_RIGHT, base, label)
         val line = Paint().apply { color = DIVIDER; strokeWidth = 1f }
         canvas.drawLine(MARGIN, y + 16f, PAGE_W - MARGIN, y + 16f, line)
         return y + 20f
     }
 
-    private fun drawFooter(canvas: Canvas, pageNumber: Int) {
+    private fun drawFooter(context: Context, canvas: Canvas, pageNumber: Int) {
         canvas.drawText(
-            "Página $pageNumber",
+            context.getString(R.string.pdf_page, pageNumber),
             MARGIN,
             (PAGE_H - 24).toFloat(),
             paint(9f, GRAY)
         )
     }
 
-    private fun build(lines: List<PdfLine>): PdfDocument {
+    private fun build(context: Context, lines: List<PdfLine>): PdfDocument {
         val doc = PdfDocument()
         var pageNumber = 1
         fun newPage() = doc.startPage(
@@ -112,8 +114,8 @@ object BudgetPdf {
 
         var page = newPage()
         var canvas = page.canvas
-        var y = drawHeader(canvas)
-        y = drawTableHeader(canvas, y)
+        var y = drawHeader(context, canvas)
+        y = drawTableHeader(context, canvas, y)
 
         val body = paint(10f, Color.BLACK)
         val bodyBold = paint(10f, Color.BLACK, bold = true)
@@ -121,12 +123,12 @@ object BudgetPdf {
         val divider = Paint().apply { color = DIVIDER; strokeWidth = 0.5f }
 
         fun breakPage() {
-            drawFooter(canvas, pageNumber)
+            drawFooter(context, canvas, pageNumber)
             doc.finishPage(page)
             pageNumber++
             page = newPage()
             canvas = page.canvas
-            y = drawTableHeader(canvas, MARGIN)
+            y = drawTableHeader(context, canvas, MARGIN)
         }
 
         lines.forEach { line ->
@@ -151,16 +153,16 @@ object BudgetPdf {
         if (y + 90 > PAGE_H - 50) breakPage()
         val total = lines.sumOf { it.unitPrice * it.quantity }
         y += 24f
-        canvas.drawText("Total geral", UNIT_RIGHT - 120f, y, paint(13f, Color.BLACK, bold = true))
+        canvas.drawText(context.getString(R.string.budget_grand_total), UNIT_RIGHT - 120f, y, paint(13f, Color.BLACK, bold = true))
         canvas.drawRight(money.format(total), TOTAL_RIGHT, y, paint(14f, GREEN_DARK, bold = true))
         y += 28f
         val note = layoutOf(
-            "Valores de demonstração, sujeitos à confirmação do fornecedor.",
+            context.getString(R.string.budget_disclaimer),
             paint(9f, GRAY), PAGE_W - (MARGIN * 2).toInt(), 2
         )
         canvas.drawLayout(note, MARGIN, y)
 
-        drawFooter(canvas, pageNumber)
+        drawFooter(context, canvas, pageNumber)
         doc.finishPage(page)
         return doc
     }
@@ -169,7 +171,7 @@ object BudgetPdf {
     fun saveToDownloads(context: Context, lines: List<PdfLine>): Uri? {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val fileName = "Orcamento_Habitarium_$stamp.pdf"
-        val doc = build(lines)
+        val doc = build(context, lines)
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
@@ -190,7 +192,7 @@ object BudgetPdf {
                 Uri.fromFile(file)
             }
         } catch (e: Exception) {
-            android.util.Log.e("BudgetPdf", "Falha ao salvar PDF", e)
+            if (BuildConfig.DEBUG) android.util.Log.e("BudgetPdf", "Falha ao salvar PDF", e)
             null
         } finally {
             doc.close()

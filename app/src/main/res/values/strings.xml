@@ -1,3 +1,131 @@
 <resources>
     <string name="app_name">Habitarium</string>
+    <string name="app_tagline">Materiais para sua obra</string>
+
+    <!-- Navegação -->
+    <string name="nav_home">Início</string>
+    <string name="nav_search">Busca</string>
+    <string name="nav_compare">Comparar</string>
+    <string name="nav_budget">Orçamento</string>
+    <string name="nav_account">Conta</string>
+
+    <!-- Comum -->
+    <string name="category_all">Todos</string>
+    <string name="add_to_budget">+ Orçamento</string>
+    <string name="sponsored">Patrocinado</string>
+    <string name="rating_value">★ %1$.1f</string>
+    <string name="rating_with_count">★ %1$.1f (%2$d)</string>
+    <string name="brand_and_company">%1$s · %2$s</string>
+    <string name="empty_value">—</string>
+    <string name="remove">Remover</string>
+    <string name="search_hint">Buscar materiais, marcas ou empresas</string>
+
+    <!-- Autenticação -->
+    <string name="auth_login">Entrar</string>
+    <string name="auth_register">Criar conta</string>
+    <string name="auth_name">Nome</string>
+    <string name="auth_email">E-mail</string>
+    <string name="auth_password">Senha</string>
+    <string name="auth_password_hint">Mínimo de 8 caracteres</string>
+    <string name="auth_show_password">Mostrar senha</string>
+    <string name="auth_hide_password">Ocultar senha</string>
+    <string name="auth_switch_to_login">Já tenho conta. Entrar</string>
+    <string name="auth_switch_to_register">Não tenho conta. Criar agora</string>
+    <string name="auth_error_name">Informe seu nome.</string>
+    <string name="auth_error_email">Informe um e-mail válido.</string>
+    <string name="auth_error_password_empty">Informe a senha.</string>
+    <string name="auth_error_password_short">A senha deve ter pelo menos 8 caracteres.</string>
+    <string name="auth_error_connection">Não foi possível conectar ao servidor.</string>
+    <string name="auth_error_invalid_data">Dados inválidos. Confira os campos.</string>
+    <string name="auth_error_credentials">E-mail ou senha inválidos.</string>
+    <string name="auth_error_server">Erro no servidor (%1$d).</string>
+
+    <!-- Conta -->
+    <string name="account_budget_saved">Seu orçamento é salvo neste aparelho.</string>
+    <string name="account_logout">Sair</string>
+
+    <!-- Catálogo -->
+    <string name="catalog_load_error">Não foi possível carregar o catálogo.</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="retry_short">Tentar</string>
+
+    <!-- Início -->
+    <string name="home_empty_category">Nenhum produto nesta categoria.</string>
+    <string name="home_featured">Destaques</string>
+    <string name="home_top_rated">Mais bem avaliados</string>
+
+    <!-- Busca -->
+    <plurals name="search_results">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <string name="search_lowest_price">Menor preço</string>
+    <string name="search_highest_price">Maior preço</string>
+    <string name="search_compare_button">Comparar (%1$d/3)</string>
+    <string name="search_no_results">Nenhum produto encontrado. Tente outra busca ou categoria.</string>
+    <string name="search_comparing">Comparando</string>
+    <string name="search_compare">Comparar</string>
+    <string name="search_add">Adicionar</string>
+
+    <!-- Comparação -->
+    <string name="compare_title">Comparação</string>
+    <plurals name="compare_product_count">
+        <item quantity="one">%1$d produto</item>
+        <item quantity="other">%1$d produtos</item>
+    </plurals>
+    <string name="compare_empty">Nenhum produto selecionado para comparar</string>
+    <string name="compare_go_to_search">Ir para busca</string>
+    <string name="compare_price">Preço</string>
+    <string name="compare_rating">Avaliação</string>
+    <string name="compare_brand">Marca</string>
+    <string name="compare_installation">Instalação</string>
+    <string name="compare_installation_available">Disponível</string>
+    <string name="compare_installation_unavailable">Não</string>
+    <string name="compare_stock">Estoque</string>
+    <string name="compare_stock_units">%1$d un.</string>
+    <string name="spec_unit">Unidade</string>
+    <string name="spec_code">Código</string>
+    <string name="spec_system">Sistema</string>
+
+    <!-- Orçamento -->
+    <string name="budget_title">Meu orçamento</string>
+    <string name="budget_share">Compartilhar</string>
+    <string name="budget_share_subject">Solicitação de orçamento</string>
+    <string name="budget_share_chooser">Enviar orçamento</string>
+    <string name="budget_share_no_app">Nenhum aplicativo disponível para compartilhar.</string>
+    <string name="budget_pdf_error">Não foi possível salvar o PDF.</string>
+    <string name="budget_pdf_saved_downloads">PDF salvo na pasta Downloads.</string>
+    <string name="budget_pdf_saved_documents">PDF salvo na pasta Documentos do aplicativo.</string>
+    <string name="budget_materials">Materiais</string>
+    <string name="budget_services">Serviços</string>
+    <string name="budget_grand_total">Total geral</string>
+    <string name="budget_demo_notice">Valores de demonstração. Escolha um aplicativo e destinatário para enviar a solicitação.</string>
+    <string name="budget_save_pdf">Salvar em PDF</string>
+    <string name="budget_send">Enviar solicitação</string>
+    <plurals name="budget_material_count">
+        <item quantity="one">%1$d material</item>
+        <item quantity="other">%1$d materiais</item>
+    </plurals>
+    <plurals name="budget_service_count">
+        <item quantity="one">%1$d serviço</item>
+        <item quantity="other">%1$d serviços</item>
+    </plurals>
+    <string name="budget_counts">%1$s · %2$s</string>
+    <string name="budget_item_quantity">%1$s · %2$d un</string>
+    <string name="budget_empty_title">Seu orçamento está vazio</string>
+    <string name="budget_empty_message">Busque materiais e adicione ao orçamento para continuar</string>
+    <string name="budget_search_materials">Buscar materiais</string>
+
+    <!-- Texto compartilhado / PDF do orçamento -->
+    <string name="budget_text_title">Solicitação de orçamento — Habitarium</string>
+    <string name="budget_text_line">%1$d × %2$s: %3$s</string>
+    <string name="budget_text_total">Total estimado: %1$s</string>
+    <string name="budget_disclaimer">Valores de demonstração, sujeitos à confirmação do fornecedor.</string>
+    <string name="pdf_issued_on">Emitido em %1$s</string>
+    <string name="pdf_col_item">ITEM</string>
+    <string name="pdf_col_company">EMPRESA</string>
+    <string name="pdf_col_qty">QTD</string>
+    <string name="pdf_col_unit">UNIT.</string>
+    <string name="pdf_col_subtotal">SUBTOTAL</string>
+    <string name="pdf_page">Página %1$d</string>
 </resources>
